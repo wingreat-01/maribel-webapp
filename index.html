@@ -1494,6 +1494,7 @@ function renderReceived() {
   var start = (STATE.rPage-1)*STATE.pageSize;
   var pageData = filtered.slice(start, start+STATE.pageSize);
   var body = document.getElementById('receivedBody');
+  document.getElementById('receivedBadge').textContent = total + ' records';
   if (!total) { body.innerHTML = '<tr><td colspan="10"><div class="empty-state"><div class="empty-icon">&#8600;</div><div class="empty-text">No received records</div></div></td></tr>'; document.getElementById('rPagination').style.display='none'; return; }
   var html = '';
   pageData.forEach(function(r) {
@@ -1958,6 +1959,26 @@ function syncNow(opts) {
       applyBackendData(r.rows);
       try { renderBeginning(); renderSummary(); } catch(e){}
     } else if (!r.skipped) { failed.push('beginning'); }
+  });
+
+  // 7. Read RECEIVED tab from Apps Script backend — authoritative source.
+  //    applyBackendReceived() was previously defined but never wired up here,
+  //    so the RECEIVED tab never reflected Google Sheet updates. Fixed.
+  addJob(pAppsScript('read_received', 'received-backend'), function(r){
+    if (r.ok) {
+      applyBackendReceived(r.rows);
+      STATE.receivedFiltered = [];
+      try { renderReceived(); renderSummary(); } catch(e){}
+    } else if (!r.skipped) { failed.push('received-backend'); }
+  });
+
+  // 8. Read RETURNS tab from Apps Script backend — authoritative source.
+  //    Same fix as above: applyBackendReturns() existed but was never called.
+  addJob(pAppsScript('read_returns', 'returns-backend'), function(r){
+    if (r.ok) {
+      applyBackendReturns(r.rows);
+      try { renderReturn(); renderSummary(); } catch(e){}
+    } else if (!r.skipped) { failed.push('returns-backend'); }
   });
 
   // Final pass when all jobs are done.
