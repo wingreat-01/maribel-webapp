@@ -2784,6 +2784,11 @@ function filterReceived() {
   STATE.receivedFiltered = STATE.received.filter(function(r) {
     return !q || (r.itemCode||'').toLowerCase().includes(q) || (r.desc||'').toLowerCase().includes(q) || (r.mrrNo||'').toLowerCase().includes(q) || (r.supplier||'').toLowerCase().includes(q);
   });
+  // Latest received on top; same-date rows keep newest-entered first
+  STATE.receivedFiltered = STATE.receivedFiltered
+    .map(function(r, i){ var t = Date.parse(r.date); return { r: r, i: i, t: isNaN(t) ? -Infinity : t }; })
+    .sort(function(a, b){ return (b.t - a.t) || (b.i - a.i); })
+    .map(function(x){ return x.r; });
   STATE.rPage = 1;
   renderReceived();
 }
