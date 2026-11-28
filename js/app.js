@@ -85,9 +85,10 @@ function _doSwitchTab(tab) {
   document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.remove('active'); });
   document.querySelectorAll('.nav-tab').forEach(function(t){ t.classList.remove('active'); });
   document.getElementById('tab-'+tab).classList.add('active');
-  var tabs = ['summary','beginning','withdrawal','received','return','search','calc'];
+  var tabs = ['summary','beginning','withdrawal','received','return','search','calc','average'];
   var idx = tabs.indexOf(tab);
   document.querySelectorAll('.nav-tab')[idx].classList.add('active');
+  if (tab === 'average') renderAverage();
 }
 
 function renderAll() {

@@ -14,6 +14,7 @@ js/                   App logic, loaded in this order by index.html
   ui.js               Pagination, loading overlay, toasts
   items.js            Item code list and the item dropdowns
   calculator.js       Calculator tab
+  average.js          Average tab (monthly withdrawal average, stock coverage)
   summary.js          Summary tab
   beginning.js        Beginning tab (inline editing, auto-save)
   withdrawal.js       Withdrawal tab and running balances

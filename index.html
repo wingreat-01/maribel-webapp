@@ -42,6 +42,7 @@
   <button class="nav-tab" onclick="switchTab(&#39;return&#39;)"><span class="tab-icon">↩</span>Returns</button>
   <button class="nav-tab" onclick="switchTab(&#39;search&#39;)"><span class="tab-icon">⚲</span>Search</button>
   <button class="nav-tab" onclick="switchTab(&#39;calc&#39;)"><span class="tab-icon">🧮</span>Calculator</button>
+  <button class="nav-tab" onclick="switchTab(&#39;average&#39;)"><span class="tab-icon">📈</span>Average</button>
 </nav>
 </div><!-- /sticky-top -->
 
@@ -375,6 +376,37 @@
   </div>
 </div><!-- end tab-calc -->
 
+<!-- AVERAGE TAB -->
+<div class="tab-panel" id="tab-average">
+  <div class="form-card" style="padding:14px 18px;margin-bottom:12px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input class="form-input" id="avgSearch" placeholder="Type item code or description to filter..." oninput="renderAverage()" style="flex:1;min-width:240px" autocomplete="off">
+      <button class="btn-secondary" onclick="document.getElementById('avgSearch').value='';renderAverage()">Clear</button>
+    </div>
+    <div class="form-help" id="avgNote" style="margin-top:8px"></div>
+  </div>
+  <div class="section-header">
+    <div class="section-title">Average Monthly Withdrawal &amp; Stock Coverage</div>
+    <span class="badge" id="averageBadge">0 items</span>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table id="averageTable">
+        <thead>
+          <tr>
+            <th>Item Code</th>
+            <th id="avgThTotal">Total Withdrawn</th>
+            <th>Average / Month</th>
+            <th>Stock On-Hand</th>
+            <th>Stock Coverage (months)</th>
+          </tr>
+        </thead>
+        <tbody id="averageBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 </div><!-- /content -->
 
 <!-- ITEM PICKER — rendered as fixed overlay so it is never clipped by a parent -->
@@ -433,6 +465,7 @@
 <script src="js/ui.js"></script>
 <script src="js/items.js"></script>
 <script src="js/calculator.js"></script>
+<script src="js/average.js"></script>
 <script src="js/summary.js"></script>
 <script src="js/beginning.js"></script>
 <script src="js/withdrawal.js"></script>
