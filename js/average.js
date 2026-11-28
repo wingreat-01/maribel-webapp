@@ -6,8 +6,40 @@
 //   Stock Coverage   = Stock On-Hand ÷ Average / Month, in months
 var AVG_HIDDEN_CODES = ['VG', 'VG_W', 'VG_Y']; // same codes the Summary hides
 
+// Items the user ticked "Hide" on. Saved in this browser only (localStorage).
+var AVG_USER_HIDDEN_KEY = 'ymcc_avg_hidden';
+var avgUserHidden = (function() {
+  try {
+    var list = JSON.parse(localStorage.getItem(AVG_USER_HIDDEN_KEY) || '[]');
+    var map = {};
+    if (Array.isArray(list)) list.forEach(function(code) { map[code] = true; });
+    return map;
+  } catch (e) { return {}; }
+})();
+
+function _saveAvgHidden() {
+  try { localStorage.setItem(AVG_USER_HIDDEN_KEY, JSON.stringify(Object.keys(avgUserHidden))); } catch (e) {}
+}
+
+function toggleAverageHidden(code, hide) {
+  if (hide) avgUserHidden[code] = true;
+  else delete avgUserHidden[code];
+  _saveAvgHidden();
+  renderAverage();
+}
+
+function unhideAllAverage() {
+  avgUserHidden = {};
+  _saveAvgHidden();
+  renderAverage();
+}
+
 function _avgFmt(n, decimals) {
   return n.toLocaleString('en-US', {minimumFractionDigits: decimals, maximumFractionDigits: decimals});
+}
+
+function _avgEsc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;');
 }
 
 function renderAverage() {
@@ -34,21 +66,36 @@ function renderAverage() {
     ytd[w.itemCode] = (ytd[w.itemCode] || 0) + (parseFloat(w.qty) || 0);
   });
 
+  var allItems = (STATE.items || []).filter(function(item) {
+    return AVG_HIDDEN_CODES.indexOf(item.code) === -1;
+  });
+  var hiddenCount = allItems.filter(function(item) { return avgUserHidden[item.code]; }).length;
+  var showHidden = document.getElementById('avgShowHidden').checked;
+  document.getElementById('avgHiddenCount').textContent = '(' + hiddenCount + ')';
+  document.getElementById('avgUnhideAll').style.display = hiddenCount ? '' : 'none';
+
   var q = (document.getElementById('avgSearch').value || '').toLowerCase().trim();
-  var items = (STATE.items || []).filter(function(item) {
-    if (AVG_HIDDEN_CODES.indexOf(item.code) !== -1) return false;
+  var items = allItems.filter(function(item) {
+    if (avgUserHidden[item.code] && !showHidden) return false;
     return !q || item.code.toLowerCase().includes(q) || (item.desc || '').toLowerCase().includes(q);
   });
 
+  var badge = items.length + ' items';
+  if (hiddenCount) badge += ' · ' + hiddenCount + ' hidden';
+  document.getElementById('averageBadge').textContent = badge;
+
   if (!items.length) {
-    body.innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">&#128269;</div><div class="empty-text">' +
-      (STATE.items.length ? 'No items match your filter' : 'No items found') + '</div></div></td></tr>';
-    document.getElementById('averageBadge').textContent = '0 items';
+    var msg = !allItems.length ? 'No items found'
+            : q ? 'No items match your filter'
+            : 'All items are hidden';
+    body.innerHTML = '<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">&#128269;</div><div class="empty-text">' +
+      msg + '</div></div></td></tr>';
     return;
   }
 
   var html = '';
   items.forEach(function(item) {
+    var isHidden = !!avgUserHidden[item.code];
     var total = ytd[item.code] || 0;
     var avg = total / monthNo;
     var onHand = getItemStock(item.code).ending;
@@ -60,8 +107,12 @@ function renderAverage() {
     } else {
       coverage = '—'; // no withdrawals this year, coverage cannot be computed
     }
-    html += '<tr>'
-      + '<td class="td-code" title="' + (item.desc || '').replace(/"/g, '&quot;') + '">' + item.code + '</td>'
+    var code = _avgEsc(item.code);
+    html += '<tr' + (isHidden ? ' style="opacity:0.45"' : '') + '>'
+      + '<td style="text-align:center"><input type="checkbox" style="width:15px;height:15px;accent-color:#1565C0;cursor:pointer"'
+      +   ' title="' + (isHidden ? 'Unhide' : 'Hide') + ' this item"' + (isHidden ? ' checked' : '')
+      +   ' data-code="' + code + '" onchange="toggleAverageHidden(this.getAttribute(\'data-code\'), this.checked)"></td>'
+      + '<td class="td-code" title="' + _avgEsc(item.desc) + '">' + code + '</td>'
       + '<td style="color:#C62828;font-weight:600">' + _avgFmt(total, 0) + '</td>'
       + '<td>' + _avgFmt(avg, 2) + '</td>'
       + '<td style="font-weight:600">' + _avgFmt(onHand, 0) + '</td>'
@@ -69,6 +120,4 @@ function renderAverage() {
       + '</tr>';
   });
   body.innerHTML = html;
-  document.getElementById('averageBadge').textContent =
-    items.length + (items.length !== STATE.items.length ? ' of ' + STATE.items.length : '') + ' items';
 }

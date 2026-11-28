@@ -382,6 +382,11 @@
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <input class="form-input" id="avgSearch" placeholder="Type item code or description to filter..." oninput="renderAverage()" style="flex:1;min-width:240px" autocomplete="off">
       <button class="btn-secondary" onclick="document.getElementById('avgSearch').value='';renderAverage()">Clear</button>
+      <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#455A64;cursor:pointer;white-space:nowrap">
+        <input type="checkbox" id="avgShowHidden" onchange="renderAverage()" style="width:15px;height:15px;accent-color:#1565C0;cursor:pointer">
+        Show hidden items <span id="avgHiddenCount"></span>
+      </label>
+      <button class="btn-secondary" id="avgUnhideAll" onclick="unhideAllAverage()" style="display:none">Unhide all</button>
     </div>
     <div class="form-help" id="avgNote" style="margin-top:8px"></div>
   </div>
@@ -394,6 +399,7 @@
       <table id="averageTable">
         <thead>
           <tr>
+            <th style="width:60px;text-align:center" title="Tick to hide this item from the Average tab">Hide</th>
             <th>Item Code</th>
             <th id="avgThTotal">Total Withdrawn</th>
             <th>Average / Month</th>
